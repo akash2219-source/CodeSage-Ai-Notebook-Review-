@@ -14,6 +14,7 @@
 ![Offline](https://img.shields.io/badge/offline_mode-0_API_calls-CECBBF)
 ![Languages](https://img.shields.io/badge/Python_·_Scala_·_SQL-CECBBF)
 ![AI](https://img.shields.io/badge/AI-Google_Gemini-CECBBF)
+[![License: MIT](https://img.shields.io/badge/license-MIT-CECBBF)](LICENSE)
 
 <br>
 
@@ -131,7 +132,12 @@ Checks every detector against one snippet it must flag and one it must leave alo
 index.html                     The whole app
 tests/rules-engine.test.mjs    Rules-engine tests
 assets/                        Logo, demo video and poster
+LICENSE                        MIT license
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 Akash
 
 ---
 
