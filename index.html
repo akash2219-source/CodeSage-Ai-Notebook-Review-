@@ -3018,8 +3018,9 @@ function initSettings() {
   document.getElementById('api-key').addEventListener('input', () => setTestStatus('', ''));
   document.getElementById('model-select').addEventListener('change', () => setTestStatus('', ''));
   const ov = document.getElementById('settings-overlay');
-  const open  = () => { ov.classList.add('open'); setTimeout(() => document.getElementById('api-key').focus(), 50); };
-  const close = () => ov.classList.remove('open');
+  let opener = null;   // focus goes back here on close, so keyboard users keep their place
+  const open  = () => { opener = document.activeElement; ov.classList.add('open'); setTimeout(() => document.getElementById('api-key').focus(), 50); };
+  const close = () => { ov.classList.remove('open'); if (opener && opener.isConnected) opener.focus(); opener = null; };
   document.getElementById('settings-btn').addEventListener('click', open);
   document.getElementById('header-model-chip').addEventListener('click', open);
   document.getElementById('header-model-chip').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
@@ -3028,7 +3029,7 @@ function initSettings() {
   document.addEventListener('click', e => { if (e.target.id === 'open-settings-link') { e.preventDefault(); open(); } });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    document.querySelectorAll('.modal-overlay.open').forEach(o => { if (o.id === 'zip-overlay') document.getElementById('zip-cancel').click(); else if (o.id === 'modal-overlay') document.getElementById('modal-cancel-btn').click(); else if (o.id === 'output-overlay') document.getElementById('out-cancel').click(); else o.classList.remove('open'); });
+    document.querySelectorAll('.modal-overlay.open').forEach(o => { if (o.id === 'zip-overlay') document.getElementById('zip-cancel').click(); else if (o.id === 'modal-overlay') document.getElementById('modal-cancel-btn').click(); else if (o.id === 'output-overlay') document.getElementById('out-cancel').click(); else if (o === ov) close(); else o.classList.remove('open'); });
   });
 }
 function initZipPicker() {
@@ -4100,7 +4101,7 @@ function rulesEngineReview(code, lang, areas, std) {
   const engine = { mode: 'rules', checked: run.firm.size, total: active.size, suppressed: suppressed, unchecked: unchecked,
     checkedIds: Array.from(run.checked), firmIds: Array.from(run.firm), penalty: Math.round(penalty), hints: hintsTotal, fixesRejected: ver.rejected };
   return { score: Math.max(0, Math.round(100 - penalty)), summary: reSummary(engine, findings.length), findings: findings, hints: hints, extraFixes: extraFixes, positives: [],
-    lineCount: raw.length, totalChunks: 1, engine: engine };
+    lineCount: codeLineCount(raw), totalChunks: 1, engine: engine };
 }
 function reSummary(e, n) {
   const pct = e.total ? Math.round(100 * e.checked / e.total) : 0;
@@ -4115,6 +4116,9 @@ function reMergeEngine(parts) {
   parts.forEach(p => { e.checked += p.checked; e.total += p.total; e.suppressed += p.suppressed; e.unchecked = e.unchecked.concat(p.unchecked); e.hints += p.hints || 0; e.fixesRejected = e.fixesRejected.concat(p.fixesRejected || []); });
   return e;
 }
+// Real code lines only: the "# Cell N [LANG]" headers are inserted by the app, not written by the user.
+const CELL_HEADER_RE = /^# Cell \d+ \[(PYTHON|SCALA|SQL)\]$/;
+function codeLineCount(lines) { return lines.filter(function(x) { return !CELL_HEADER_RE.test(x); }).length; }
 // ═══ RULES ENGINE END ══════════════════════════════════════════
 
 // ═══ HYBRID (Rules + AI) ═══════════════════════════════════════
@@ -4229,7 +4233,7 @@ function chunkCode(code) {
       text:      chunkLines.join('\n'),
       startLine: start + 1,
       endLine:   end,
-      lineCount: end - start
+      lineCount: Math.max(1, codeLineCount(lines.slice(start, end)))  // >= 1: it weights the score average
     });
     start = end;
   }
@@ -5084,7 +5088,7 @@ function buildCoverage(status, f, content, metas, reason) {
     var li = extractCodeByLanguage(content, f.name);
     c.skipped = li.skipped || [];
     c.sentLines = ['python', 'scala', 'sql'].reduce(function(s, l) {
-      return s + (li[l] ? li[l].split('\n').filter(function(x) { return !/^# Cell \d+ \[(PYTHON|SCALA|SQL)\]$/.test(x); }).length : 0);
+      return s + (li[l] ? codeLineCount(li[l].split('\n')) : 0);
     }, 0);
     c.fileLines = /\.ipynb$/i.test(f.name) ? c.sentLines + c.skipped.reduce(function(s, k) { return s + k.lines; }, 0) : content.split('\n').length;
   } catch(e) { /* unreadable content: counts stay 0 */ }

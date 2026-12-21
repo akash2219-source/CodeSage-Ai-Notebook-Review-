@@ -8,7 +8,7 @@
 
 [![Live demo](https://img.shields.io/badge/Live_demo-Open_in_browser-2F3E37?style=for-the-badge)](https://akash2219-source.github.io/CodeSage-Ai-Notebook-Review-/)
 [![Version](https://img.shields.io/badge/version-9.0-88563B?style=for-the-badge)](#whats-new-in-v90)
-[![Tests](https://img.shields.io/badge/tests-245_passing-3c7a4a?style=for-the-badge)](#tests)
+[![Tests](https://img.shields.io/badge/tests-246_passing-3c7a4a?style=for-the-badge)](#tests)
 
 ![Single file](https://img.shields.io/badge/single_file-no_install-CECBBF)
 ![Offline](https://img.shields.io/badge/offline_mode-0_API_calls-CECBBF)
@@ -124,7 +124,7 @@ from pyspark.sql import functions as F
 node --test tests/rules-engine.test.mjs
 ```
 
-Checks every detector against one snippet it must flag and one it must leave alone (245 tests).
+Checks every detector against one snippet it must flag and one it must leave alone (246 tests).
 
 ## Project layout
 

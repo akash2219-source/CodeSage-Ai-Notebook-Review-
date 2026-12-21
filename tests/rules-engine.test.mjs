@@ -364,3 +364,7 @@ test('delta: a finding whose id changed because its line was edited is still ope
   assert.equal(d[0].fresh.length, 0);
   assert.equal(d[0].still, 1);
 });
+test('lines of code exclude the "# Cell N [LANG]" headers the app inserts', () => {
+  const code = '# Cell 1 [PYTHON]\nx = 1\ny = 2\n\n# Cell 2 [PYTHON]\nprint(x + y)';
+  assert.equal(review(code, 'python').lineCount, 4);   // 3 code lines + 1 blank separator, no headers
+});
