@@ -339,7 +339,7 @@ test('one bad AI fix does not take good ones down with it', () => {
 // ── Delta view: resolved / still open / new between two reviews of the same notebook ──
 const d0 = L.findIndex(l => l.startsWith('function csBaseName')), d1 = L.findIndex(l => l.startsWith('function renderDeltaPanel'));
 const store = {};
-const sb2 = { localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, esc: s => String(s), Date, JSON, Object };
+const sb2 = { signedOut: false, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, esc: s => String(s), Date, JSON, Object };
 vm.createContext(sb2);
 vm.runInContext(L.slice(d0, d1).join('\n') + '\n;this.D={computeDelta,csBaseName};', sb2);
 const rv = (name, ids) => [{ name, result: { findings: ids.map(id => ({ finding_id: id, severity: 'high', policy_ref: 'PY-X', issue: id })) } }];

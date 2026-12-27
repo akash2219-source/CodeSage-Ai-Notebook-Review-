@@ -3112,18 +3112,26 @@ async function testConnection() {
   }
 }
 
+let signedOut = false, signOutChannel = null;   // the channel tells the other open tabs
 // Findings hold file names and code, so they must not stay in a shared browser. The KPI dictionary is typed by hand, so it stays.
+function endSession() {
+  signedOut = true; cancelRequested = true;   // a review still running must not save again
+  if (_endPause) _endPause();
+  _resultCache = {};
+  try { ['cs_result_cache', CS_PREV_KEY].forEach(k => localStorage.removeItem(k)); } catch(e) {}
+  document.body.textContent = '';   // nothing left to see with the Back button
+  location.replace('/login');
+}
 async function signOut() {
-  if (!confirm('Sign out? Your files, results and review history will be cleared from this browser. Your KPI dictionary and standards stay.')) return;
+  if (!confirm('Sign out? Every open CodeSage tab will close its review, and your files, results and review history will be cleared from this browser. Your KPI dictionary and standards stay.')) return;
   let res = null;
   try { res = await fetch('/api/auth/logout', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } }); } catch(e) {}
   if (!res || !(res.ok || res.status === 401)) {   // 401: the sign-in had already ended
     alert('Could not sign out. You are still signed in. Check your network and try again.');
     return;
   }
-  _resultCache = {};
-  try { ['cs_result_cache', CS_PREV_KEY].forEach(k => localStorage.removeItem(k)); } catch(e) {}
-  location.href = '/login';
+  if (signOutChannel) signOutChannel.postMessage('signed-out');
+  endSession();
 }
 
 // Hosted page: say who runs the AI, drop the key and model fields, offer sign out.
@@ -3134,6 +3142,8 @@ function initHosted() {
   const out = document.getElementById('signout-btn');
   out.style.display = '';
   out.addEventListener('click', signOut);
+  if (window.BroadcastChannel) { signOutChannel = new BroadcastChannel('cs_signout'); signOutChannel.onmessage = endSession; }
+  window.addEventListener('pageshow', e => { if (e.persisted && signedOut) location.reload(); });
   fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(u => { if (u && u.email) out.title = 'Signed in as ' + u.email; }).catch(() => {});
 }
 
@@ -5256,6 +5266,7 @@ function _loadResultCache() {
   return _resultCache;
 }
 function _saveResultCache() {
+  if (signedOut) return;
   try {
     const keys = Object.keys(_resultCache);
     if (keys.length > 20) { // keep the 20 most recent entries
@@ -5355,6 +5366,7 @@ function csBaseName(n) { return String(n || '').replace(/_CodeSageFixed_[0-9A-Za
 var CS_PREV_KEY = 'cs_prev_runs';
 function csLoadPrev() { try { return JSON.parse(localStorage.getItem(CS_PREV_KEY) || '{}') || {}; } catch (e) { return {}; } }
 function csSavePrev(p) {
+  if (signedOut) return;
   try {
     var keys = Object.keys(p).sort(function(a, b) { return p[b].at - p[a].at; });
     keys.slice(40).forEach(function(k) { delete p[k]; });   // keep the 40 most recent notebooks
