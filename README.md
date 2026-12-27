@@ -8,7 +8,7 @@
 
 [![Live demo](https://img.shields.io/badge/Live_demo-Open_in_browser-2F3E37?style=for-the-badge)](https://akash2219-source.github.io/CodeSage-Ai-Notebook-Review-/)
 [![Version](https://img.shields.io/badge/version-9.0-88563B?style=for-the-badge)](#whats-new-in-v90)
-[![Tests](https://img.shields.io/badge/tests-246_passing-3c7a4a?style=for-the-badge)](#tests)
+[![Tests](https://img.shields.io/badge/tests-352_passing-3c7a4a?style=for-the-badge)](#tests)
 
 ![Single file](https://img.shields.io/badge/single_file-no_install-CECBBF)
 ![Offline](https://img.shields.io/badge/offline_mode-0_API_calls-CECBBF)
@@ -50,7 +50,7 @@ A 10-line notebook can hide a hardcoded password, disabled TLS checks and an uns
 
 | | |
 | :--- | :--- |
-| 🔍 **195 review standards** | Python (69), Scala (67) and SQL (59), each with a permanent ID like `PY-SEC-001` and at least one detector. |
+| 🔍 **219 review standards** | Python (77), Scala (75) and SQL (67), each with a permanent ID like `PY-SEC-001` and at least one detector. |
 | 🧠 **Two engines** | Offline rules engine (0 API calls) or Gemini AI plus the rules scanner. |
 | 🛠️ **Auto-Fix agent** | Scores each fix 0–100. **Auto** at 85+, **Manual** at 60–84, report-only below 60. |
 | ✅ **Self-checked fixes** | Each fix is applied to a copy and rescanned. It is offered only if the problem goes away and nothing new appears. |
@@ -59,14 +59,15 @@ A 10-line notebook can hide a hardcoded password, disabled TLS checks and an uns
 | 💡 **Hints panel** | Low-confidence checks go to a collapsed panel and never lower your score. |
 | 📤 **Exports** | Branded PDF, combined CSV, GitHub Markdown, PR review summary and fixed notebooks. |
 | ✏️ **Standards editor** | Edit, add or change the severity of rules. Export them as PDF or JSON. |
-| 🌗 **Dark mode** | Light and dark themes. |
+| 📊 **KPI review** | Lists the KPIs a notebook calculates and flags likely mistakes, such as double counting after a join or averaged percentages. |
+| 📖 **KPI dictionary** | Add your official KPI definitions. Reviews then flag notebooks that calculate them differently. |
 
 ## How it works
 
 ```mermaid
 flowchart LR
     A["Upload<br>.ipynb .py .sql .scala .zip"] --> B["Notebook parser"]
-    B --> C["Rules engine<br>195 standards, offline"]
+    B --> C["Rules engine<br>219 standards, offline"]
     B --> D["Gemini AI<br>optional"]
     C --> E["Auto-Fix agent<br>score, fix, rescan"]
     D --> E
@@ -92,10 +93,11 @@ The rules scanner runs first. The AI skips only the standards the scanner checks
 Every other finding comes with a recommendation only. Your original code is always kept as a comment:
 
 ```python
-# [CODESAGE-FIX: PY-QLT-003: Replace wildcard imports with alias F]
+# [CODESAGE-FIX v9.0 | PY-QLT-003 | severity: low | confidence: 99]
+# [ORIGINAL — preserved]
 # from pyspark.sql.functions import *
-from pyspark.sql import functions as F
 # [/CODESAGE-FIX]
+from pyspark.sql.functions import col
 ```
 
 ## What's new in v9.0
@@ -106,10 +108,18 @@ from pyspark.sql import functions as F
 - New exports: Markdown report and PR review summary.
 - Fix self-check, hints panel and "changes since last review".
 
+**Update, 27 December 2026**
+
+- New KPI review and KPI dictionary, with 24 more standards.
+- Python notebook cells are no longer read as Scala or SQL, so their problems are not missed.
+- Safer Auto-Fix: fixes are not written inside strings, and `import logging` goes in a valid place.
+- A broken or empty notebook gives an error instead of a clean score. Files skipped after **Stop** are marked as not reviewed.
+- Better keyboard use, contrast and phone layout.
+
 ## Privacy
 
 - **Rules engine mode:** your code stays in the browser. Parsing, scanning, diffing and fixing all happen in memory.
-- **Gemini mode:** code is sent straight to Google's Gemini API over HTTPS. Your key is saved only in this browser's `localStorage`, never sent to any other server.
+- **Gemini mode:** code, and any KPI definitions it uses, are sent straight to Google's Gemini API over HTTPS. Your key is saved only in this browser's `localStorage`, never sent to any other server.
 - No cookies, analytics or trackers.
 
 ## Limits
@@ -121,16 +131,16 @@ from pyspark.sql import functions as F
 ## Tests
 
 ```bash
-node --test tests/rules-engine.test.mjs
+node --test tests/*.test.mjs
 ```
 
-Checks every detector against one snippet it must flag and one it must leave alone (246 tests).
+Checks every detector against one snippet it must flag and one it must leave alone, plus the KPI review and full reviews, exports and Auto-Fix in the whole page (352 tests).
 
 ## Project layout
 
 ```
 index.html                     The whole app
-tests/rules-engine.test.mjs    Rules-engine tests
+tests/                         Rules-engine, KPI and whole-app tests
 assets/                        Logo, demo video and poster
 LICENSE                        MIT license
 ```

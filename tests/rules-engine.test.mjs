@@ -1,5 +1,5 @@
 // Run: node --test source/tests
-// Loads the rules engine straight out of CodeSageAI_v9.0.html (no build step) and checks every detector with a
+// Loads the rules engine straight out of index.html (no build step) and checks every detector with a
 // snippet that must be reported and one that must stay quiet.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +16,7 @@ const sb = { localStorage: { getItem() { return null; }, setItem() {}, removeIte
 vm.createContext(sb);
 vm.runInContext(L.slice(a, b + 1).join('\n') + '\n;this.API={factoryStandards,RULE_CHECKS,rulesEngineReview,LANG_ID_PREFIX,reFixPrint,reSplitArgs};', sb);
 const API = sb.API;
-const AREAS = ['quality', 'perf', 'security', 'reliability', 'platform'];
+const AREAS = ['quality', 'perf', 'security', 'reliability', 'platform', 'kpi'];
 const review = (code, lang) => API.rulesEngineReview(code, lang, AREAS, API.factoryStandards(lang));
 const ids = (code, lang) => { const r = review(code, lang); return new Set(r.findings.concat(r.hints).map(f => f.policy_ref)); };   // findings and hints: both mean the detector fired
 
