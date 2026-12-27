@@ -3112,6 +3112,20 @@ async function testConnection() {
   }
 }
 
+// Findings hold file names and code, so they must not stay in a shared browser. The KPI dictionary is typed by hand, so it stays.
+async function signOut() {
+  if (!confirm('Sign out? Your files, results and review history will be cleared from this browser. Your KPI dictionary and standards stay.')) return;
+  let res = null;
+  try { res = await fetch('/api/auth/logout', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } }); } catch(e) {}
+  if (!res || !(res.ok || res.status === 401)) {   // 401: the sign-in had already ended
+    alert('Could not sign out. You are still signed in. Check your network and try again.');
+    return;
+  }
+  _resultCache = {};
+  try { ['cs_result_cache', CS_PREV_KEY].forEach(k => localStorage.removeItem(k)); } catch(e) {}
+  location.href = '/login';
+}
+
 // Hosted page: say who runs the AI, drop the key and model fields, offer sign out.
 function initHosted() {
   if (!HOST_MODEL) return;
@@ -3119,7 +3133,7 @@ function initHosted() {
   document.getElementById('ai-settings').style.display = 'none';
   const out = document.getElementById('signout-btn');
   out.style.display = '';
-  out.addEventListener('click', () => { if ((files.length || reviewData) && !confirm('Sign out? Your files and results on this page will be cleared.')) return; fetch('/api/auth/logout', { method: 'POST' }).finally(() => { location.href = '/login'; }); });
+  out.addEventListener('click', signOut);
   fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(u => { if (u && u.email) out.title = 'Signed in as ' + u.email; }).catch(() => {});
 }
 
