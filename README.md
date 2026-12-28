@@ -18,11 +18,13 @@
 
 <br>
 
-<a href="assets/codesage-ai-promo.mp4">
-  <img src="assets/promo-poster.jpg" width="720" alt="CodeSage AI 60-second demo video">
+<a href="assets/codesage-html-promo.mp4">
+  <img src="assets/html-promo-poster.jpg" width="720" alt="CodeSage AI 35-second promo video">
 </a>
 
-**▶ [Watch the 60-second demo](assets/codesage-ai-promo.mp4)** (720p, with voiceover)
+**▶ [Watch the 35-second promo](assets/codesage-html-promo.mp4)** (1080p, music, no voiceover)
+
+Also: [60-second demo with voiceover](assets/codesage-ai-promo.mp4) (720p, shows an earlier version of the screens)
 
 </div>
 
@@ -141,13 +143,15 @@ Checks every detector against one snippet it must flag and one it must leave alo
 ```
 index.html                     The whole app
 tests/                         Rules-engine, KPI and whole-app tests
-assets/                        Logo, demo video and poster
+assets/                        Logo, videos and posters
 LICENSE                        MIT license
 ```
 
 ## License
 
 [MIT](LICENSE) © 2026 Akash
+
+The 35-second promo uses music from "Happy Beats / Business Moves" Vol. 1 by Sascha Ende ([ende.app](https://ende.app)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and shortened for the video. Sound effects by [Kenney](https://kenney.nl). The MIT license does not cover the music.
 
 ---
 
