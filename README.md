@@ -48,6 +48,25 @@ A 10-line notebook can hide a hardcoded password, disabled TLS checks and an uns
 4. Click **Run Code Review**.
 5. Read the findings, open a **Diff ▾** to see the fix, then download fixed notebooks or a report.
 
+## Screenshots
+
+One small sample notebook, reviewed in **Rules only** mode. Click an image to enlarge it.
+
+<table>
+<tr>
+<td width="50%"><a href="assets/screenshots/1-start.jpg"><img src="assets/screenshots/1-start.jpg" alt="Start screen with an empty upload area"></a><br><b>1.</b> Open the file</td>
+<td width="50%"><a href="assets/screenshots/2-notebook-added.jpg"><img src="assets/screenshots/2-notebook-added.jpg" alt="One notebook added and the Run Code Review button ready"></a><br><b>2.</b> Add a notebook and turn on Auto-Fix</td>
+</tr>
+<tr>
+<td width="50%"><a href="assets/screenshots/3-first-review.jpg"><img src="assets/screenshots/3-first-review.jpg" alt="Review summary showing a score of 28 and 3 critical findings"></a><br><b>3.</b> First review: 28 out of 100, 3 critical</td>
+<td width="50%"><a href="assets/screenshots/4-suggested-fixes.jpg"><img src="assets/screenshots/4-suggested-fixes.jpg" alt="Auto-Fix list with five fixes and the report download buttons"></a><br><b>4.</b> Five suggested fixes, each with a confidence score</td>
+</tr>
+<tr>
+<td width="50%"><a href="assets/screenshots/5-diff.jpg"><img src="assets/screenshots/5-diff.jpg" alt="Diff changing verify=False to verify=True"></a><br><b>5.</b> See the change before you apply it</td>
+<td width="50%"><a href="assets/screenshots/6-after-fixes.jpg"><img src="assets/screenshots/6-after-fixes.jpg" alt="Review summary showing a score of 69 and 1 critical finding"></a><br><b>6.</b> Review again: 69 out of 100, 1 critical</td>
+</tr>
+</table>
+
 ## Features
 
 | | |
@@ -143,7 +162,7 @@ Checks every detector against one snippet it must flag and one it must leave alo
 ```
 index.html                     The whole app
 tests/                         Rules-engine, KPI and whole-app tests
-assets/                        Logo, videos and posters
+assets/                        Logo, videos, posters and screenshots
 LICENSE                        MIT license
 ```
 
